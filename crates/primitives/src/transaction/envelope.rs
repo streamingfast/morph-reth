@@ -233,6 +233,74 @@ impl alloy_consensus::transaction::SignerRecoverable for MorphTxEnvelope {
     }
 }
 
+/// Signature values and Morph-specific transaction event mapping for Firehose tracing.
+#[cfg(feature = "firehose")]
+impl reth_firehose::mapper::SignatureFields for MorphTxEnvelope {
+    fn signature_fields(&self) -> (B256, B256, Bytes) {
+        use reth_firehose::mapper::u64_to_trimmed_bytes;
+
+        let (signature, v) = match self {
+            Self::Legacy(tx) => {
+                let parity = tx.signature().v() as u64;
+                let v = match tx.tx().chain_id {
+                    Some(chain_id) => chain_id * 2 + 35 + parity,
+                    None => 27 + parity,
+                };
+                (tx.signature(), v)
+            }
+            Self::Eip2930(tx) => (tx.signature(), tx.signature().v() as u64),
+            Self::Eip1559(tx) => (tx.signature(), tx.signature().v() as u64),
+            Self::Eip7702(tx) => (tx.signature(), tx.signature().v() as u64),
+            Self::Morph(tx) => (tx.signature(), tx.signature().v() as u64),
+            // L1 messages are relayed from L1 and carry no signature.
+            Self::L1Msg(_) => return (B256::ZERO, B256::ZERO, Bytes::new()),
+        };
+        (
+            signature.r().into(),
+            signature.s().into(),
+            u64_to_trimmed_bytes(v),
+        )
+    }
+
+    fn firehose_tx_type(&self, raw_type: u8) -> Result<firehose_tracer::types::TxType, u8> {
+        use firehose_tracer::types::TxType;
+
+        match self {
+            Self::Morph(_) => Ok(TxType::Morph),
+            Self::L1Msg(_) => Ok(TxType::MorphL1Message),
+            _ => raw_type.try_into().map_err(|_| raw_type),
+        }
+    }
+
+    fn populate_tx_event(&self, event: &mut firehose_tracer::types::TxEvent) {
+        use firehose_tracer::pb::sf::ethereum::r#type::v2::{
+            BigInt, MorphL1MessageTrxInput, MorphTrxInput,
+        };
+
+        match self {
+            Self::Morph(signed) => {
+                let tx = signed.tx();
+                event.morph_trx_input = Some(MorphTrxInput {
+                    version: u32::from(tx.version),
+                    fee_token_id: u32::from(tx.fee_token_id),
+                    fee_limit: (!tx.fee_limit.is_zero()).then(|| BigInt {
+                        bytes: tx.fee_limit.to_be_bytes_trimmed_vec(),
+                    }),
+                    reference: tx.reference.map(|r| r.0.to_vec()).unwrap_or_default(),
+                    memo: tx.memo.as_ref().map(|m| m.to_vec()).unwrap_or_default(),
+                });
+            }
+            Self::L1Msg(sealed) => {
+                event.v = None;
+                event.morph_l1_message_trx_input = Some(MorphL1MessageTrxInput {
+                    queue_index: sealed.queue_index,
+                });
+            }
+            _ => {}
+        }
+    }
+}
+
 #[cfg(feature = "reth-codec")]
 mod codec {
     use crate::L1_TX_TYPE_ID;

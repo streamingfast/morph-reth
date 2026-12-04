@@ -1188,7 +1188,7 @@ where
     // therefore carry no execution artifacts: the ones the CL does commit are executed
     // again on import, which costs nothing for a block without transactions. Blocks
     // with transactions keep the artifacts so their import remains a no-op.
-    let executed = has_transactions.then(|| {
+    let executed = (has_transactions && ctx.builder_config.include_executed_block).then(|| {
         let execution_output = BlockExecutionOutput {
             result: execution_result,
             state: execution_state,

@@ -22,6 +22,7 @@
 pub mod add_ons;
 pub mod args;
 pub mod components;
+pub mod firehose;
 pub mod node;
 #[cfg(feature = "test-utils")]
 pub mod test_utils;

@@ -64,6 +64,10 @@ pub struct MorphArgs {
         value_parser = clap::builder::RangedU64ValueParser::<usize>::new().range(1..)
     )]
     pub proofs_history_max_multi_proof_targets: usize,
+
+    /// Disable StreamingFast Firehose block trace output (`FIRE INIT` / `FIRE BLOCK`) on stdout.
+    #[arg(long = "no-firehose", default_value_t = false)]
+    pub no_firehose: bool,
 }
 
 impl Default for MorphArgs {
@@ -75,6 +79,7 @@ impl Default for MorphArgs {
             proofs_history_window: DEFAULT_PROOFS_HISTORY_WINDOW,
             proofs_history_verification_interval: 0,
             proofs_history_max_multi_proof_targets: DEFAULT_MAX_MULTI_PROOF_TARGETS,
+            no_firehose: false,
         }
     }
 }
@@ -178,5 +183,15 @@ mod tests {
     fn test_default_trait_impl() {
         let args = MorphArgs::default();
         assert_eq!(args.max_tx_payload_bytes, None);
+        assert!(!args.no_firehose);
+    }
+
+    #[test]
+    fn firehose_is_enabled_by_default_and_can_be_disabled() {
+        let default_args = CommandParser::<MorphArgs>::parse_from(["test"]).args;
+        assert!(!default_args.no_firehose);
+
+        let disabled_args = CommandParser::<MorphArgs>::parse_from(["test", "--no-firehose"]).args;
+        assert!(disabled_args.no_firehose);
     }
 }
