@@ -14,10 +14,10 @@ workspace = true
 morph-chainspec.workspace = true
 morph-consensus.workspace = true
 morph-engine-api.workspace = true
-morph-evm = { workspace = true, features = ["engine"] }
+morph-evm = { workspace = true, features = ["engine", "firehose"] }
 morph-payload-builder.workspace = true
 morph-payload-types.workspace = true
-morph-primitives = { workspace = true, features = ["reth-codec"] }
+morph-primitives = { workspace = true, features = ["reth-codec", "firehose"] }
 morph-proofs.workspace = true
 morph-reference-index.workspace = true
 morph-rpc.workspace = true
@@ -34,6 +34,7 @@ reth-engine-tree.workspace = true
 reth-errors.workspace = true
 reth-evm = { workspace = true, features = ["std"] }
 reth-execution-cache.workspace = true
+reth-firehose.workspace = true
 reth-network.workspace = true
 reth-node-api.workspace = true
 reth-node-builder.workspace = true
@@ -62,6 +63,7 @@ alloy-rpc-types-eth.workspace = true
 
 # Async
 eyre.workspace = true
+firehose-tracer.workspace = true
 clap.workspace = true
 futures.workspace = true
 parking_lot.workspace = true
@@ -101,17 +103,25 @@ alloy-signer-local.workspace = true
 alloy-rpc-types-debug.workspace = true
 alloy-rpc-types-engine.workspace = true
 alloy-rpc-types-eth.workspace = true
+base64.workspace = true
+firehose-tracer-test.workspace = true
 jsonrpsee.workspace = true
 morph-chainspec.workspace = true
 morph-payload-types.workspace = true
 morph-primitives.workspace = true
 morph-proofs-exex.workspace = true
+prost.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 
 [[test]]
 name = "it"
 path = "tests/it/main.rs"
+required-features = ["test-utils"]
+
+[[test]]
+name = "firehose"
+path = "tests/firehose/main.rs"
 required-features = ["test-utils"]
 
 [features]

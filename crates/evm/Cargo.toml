@@ -24,6 +24,8 @@ reth-ethereum-primitives = { workspace = true, features = ["serde"] }
 reth-execution-types.workspace = true
 reth-primitives-traits.workspace = true
 reth-rpc-eth-api = { workspace = true, optional = true }
+reth-firehose = { workspace = true, optional = true }
+firehose-tracer = { workspace = true, optional = true }
 
 evm2 = { workspace = true, features = ["std"] }
 evm2-inspectors = { workspace = true, optional = true }
@@ -63,4 +65,10 @@ rpc = [
     "dep:evm2-inspectors",
     "dep:reth-rpc-eth-api",
     "morph-primitives/reth-codec",
+]
+firehose = [
+    "std",
+    "dep:reth-firehose",
+    "dep:firehose-tracer",
+    "morph-primitives/firehose",
 ]

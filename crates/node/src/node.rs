@@ -25,7 +25,7 @@ use alloy_consensus::BlockHeader;
 use alloy_hardforks::EthereumHardforks;
 use alloy_primitives::{Address, B256};
 use alloy_rpc_types_engine::PayloadAttributes;
-use morph_chainspec::MorphChainSpec;
+use morph_chainspec::{MorphChainSpec, MorphHardforks};
 use morph_payload_builder::MorphBuilderConfig;
 use morph_payload_types::{MorphPayloadAttributes, MorphPayloadTypes};
 use morph_primitives::{Block, MorphHeader, MorphPrimitives, MorphReceipt, MorphTxEnvelope};
@@ -119,7 +119,10 @@ where
     type AddOns = MorphAddOns<NodeAdapter<N>>;
 
     fn components_builder(&self) -> Self::ComponentsBuilder {
-        let mut config = MorphBuilderConfig::default();
+        let mut config = MorphBuilderConfig::default()
+            // A block inserted straight from the payload builder skips execution on import, so it
+            // would never be traced.
+            .with_include_executed_block(!crate::firehose::is_enabled());
         if let Some(max_tx_payload_bytes) = self.args.max_tx_payload_bytes {
             config = config.with_max_da_block_size(max_tx_payload_bytes);
         }
@@ -191,13 +194,25 @@ impl PayloadAttributesBuilder<MorphPayloadAttributes, MorphHeader>
     for MorphPayloadAttributesBuilder
 {
     fn build(&self, parent: &SealedHeader<MorphHeader>) -> MorphPayloadAttributes {
-        let timestamp = std::cmp::max(parent.timestamp().saturating_add(1), unix_timestamp_now());
+        // Import rejects a block whose timestamp is ahead of the local clock. From Emerald a block
+        // may share its parent's timestamp, so several blocks mined within one second never have
+        // to run ahead of the clock.
+        let now = unix_timestamp_now();
+        let same_second = std::cmp::max(parent.timestamp(), now);
+        let timestamp = if self.chain_spec.is_emerald_active_at_timestamp(same_second) {
+            same_second
+        } else {
+            std::cmp::max(parent.timestamp().saturating_add(1), now)
+        };
 
         MorphPayloadAttributes {
             inner: PayloadAttributes {
                 timestamp,
                 prev_randao: B256::random(),
-                suggested_fee_recipient: Address::random(),
+                // The block header always carries a zero beneficiary, and without a fee vault
+                // import execution credits fees to that header beneficiary. Any other recipient
+                // would make the built block's state root disagree with its own import.
+                suggested_fee_recipient: Address::ZERO,
                 withdrawals: self
                     .chain_spec
                     .is_shanghai_active_at_timestamp(timestamp)
