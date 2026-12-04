@@ -39,7 +39,7 @@ use morph_primitives::{
 
 use crate::{
     MorphInvalidTransaction, MorphTxEnv,
-    evm::{MorphEvm, MorphEvmTypes, MorphMessageExt, MorphTxResultExt},
+    evm::{MorphEvm, MorphEvmTypes, MorphMessageExt, MorphTxResultExt, SlotFeeTransfer},
     l1block::{L1_GAS_PRICE_ORACLE_ADDRESS, L1BlockInfo},
     token_fee::{
         TokenFeeInfo, TokenRegistryEntry, compute_mapping_slot_for_address,
@@ -145,6 +145,12 @@ fn prepare(req: &mut MorphTxRequest<'_, '_>) -> HandlerResult<PreparedMorphTx> {
     let caller = req.tx.signer();
     let tx: &MorphTxEnv = req.tx.inner();
     let host: &mut MorphEvm<'_> = req.host;
+    let ext = host.ext_mut();
+    ext.pending_slot_deduct = None;
+    ext.slot_fee_refund = None;
+    ext.fee_deduction_call_index = 0;
+    ext.main_call_index = 0;
+    ext.fee_refund_call_index = 0;
 
     let basefee = host.block().basefee.saturating_to::<u128>();
     let gas_price = U256::from(tx.effective_gas_price_at(basefee));
@@ -639,7 +645,7 @@ fn deduct_token_fee(
         // still need their normal per-transaction updates.
     } else if let Some(balance_slot) = token_fee_info.balance_slot {
         // Transfer with token slot.
-        transfer_erc20_with_slot(
+        let slot_transfer = transfer_erc20_with_slot(
             host,
             caller,
             beneficiary,
@@ -647,6 +653,10 @@ fn deduct_token_fee(
             token_amount_required,
             balance_slot,
         )?;
+        if let Some(transfer) = slot_transfer {
+            let journal_end = host.state().journal().len();
+            host.ext_mut().pending_slot_deduct = Some((transfer, journal_end));
+        }
     } else {
         // Transfer with evm call (from=caller, balance known from token registry).
         refund_counter = transfer_erc20_with_evm(
@@ -771,6 +781,10 @@ fn reimburse_token_fee(
             token_amount_required,
             balance_slot,
         )
+        .inspect(|transfer| {
+            host.ext_mut().slot_fee_refund = *transfer;
+        })
+        .map(|_| ())
     } else {
         transfer_erc20_with_evm(
             host,
@@ -813,7 +827,7 @@ fn transfer_erc20_with_slot(
     token: Address,
     token_amount: U256,
     token_balance_slot: U256,
-) -> HandlerResult<()> {
+) -> HandlerResult<Option<SlotFeeTransfer>> {
     host.state_mut().account(&token)?.touch();
 
     let features = host.version().features;
@@ -839,7 +853,11 @@ fn write_erc20_balances(
     token: Address,
     token_amount: U256,
     token_balance_slot: U256,
-) -> HandlerResult<()> {
+) -> HandlerResult<Option<SlotFeeTransfer>> {
+    if token_amount.is_zero() {
+        return Ok(None);
+    }
+
     // Sub amount (checked: reject if insufficient, matching go-ethereum's
     // changeAltTokenBalanceByState which returns an error on underflow)
     let from_storage_slot = compute_mapping_slot_for_address(token_balance_slot, from);
@@ -854,7 +872,7 @@ fn write_erc20_balances(
     // Self-transfers are a no-op after the balance check above.
     let to_storage_slot = compute_mapping_slot_for_address(token_balance_slot, to);
     if from_storage_slot == to_storage_slot {
-        return Ok(());
+        return Ok(None);
     }
 
     // Add amount (checked: unlike go-ethereum's unbounded big.Int Add,
@@ -872,7 +890,18 @@ fn write_erc20_balances(
     state
         .storage_slot(&token, to_storage_slot)?
         .set(new_to_balance);
-    Ok(())
+    Ok(Some(SlotFeeTransfer {
+        from,
+        to,
+        token,
+        balance_slot: token_balance_slot,
+        from_slot: B256::from(from_storage_slot.to_be_bytes::<32>()),
+        from_old: B256::from(from_balance.to_be_bytes::<32>()),
+        from_new: B256::from(new_from_balance.to_be_bytes::<32>()),
+        to_slot: B256::from(to_storage_slot.to_be_bytes::<32>()),
+        to_old: B256::from(to_balance.to_be_bytes::<32>()),
+        to_new: B256::from(new_to_balance.to_be_bytes::<32>()),
+    }))
 }
 
 /// Loads internal-call code without changing the account's access-list temperature.

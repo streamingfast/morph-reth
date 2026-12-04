@@ -149,6 +149,22 @@ impl ConfigureEvm for MorphEvmConfig {
             slot_number: None,
         })
     }
+
+    #[cfg(feature = "firehose")]
+    fn batch_executor<DB: reth_evm::Database>(
+        &self,
+        db: DB,
+    ) -> impl reth_evm::execute::Executor<
+        DB,
+        Primitives = Self::Primitives,
+        Error = reth_evm::execute::BlockExecutionError,
+    > {
+        reth_firehose::FirehoseBlockExecutor::new_with_chain_hooks(
+            self.clone(),
+            db,
+            reth_firehose::LiveChainHooks,
+        )
+    }
 }
 
 #[cfg(test)]

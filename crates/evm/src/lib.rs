@@ -75,6 +75,8 @@ pub use context::MorphNextBlockEnvAttributes;
 mod error;
 pub use error::MorphEvmError;
 pub mod evm;
+#[cfg(feature = "firehose")]
+pub mod firehose;
 use std::sync::Arc;
 
 pub use evm::{MorphEvm, MorphEvmFactory};

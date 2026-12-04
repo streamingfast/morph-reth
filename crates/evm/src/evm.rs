@@ -156,6 +156,17 @@ impl<'a> MorphEvm<'a> {
             unwrap_inspector: None,
         }
     }
+
+    /// Installs `inspector` directly on the inner EVM without [`FeeFrameFilter`], so block-level
+    /// tracers (such as Firehose) observe protocol fee-token frames while [`Evm::set_inspector`]
+    /// continues hiding them from RPC tracers.
+    pub fn set_unfiltered_inspector<I>(&mut self, inspector: I)
+    where
+        I: Inspector<MorphEvmTypes> + 'a,
+    {
+        self.unwrap_inspector = None;
+        self.inner.set_inspector(inspector);
+    }
 }
 
 impl<'a> Deref for MorphEvm<'a> {
