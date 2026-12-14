@@ -17,6 +17,8 @@ reth-codecs = { workspace = true, optional = true }
 reth-db-api = { workspace = true, optional = true }
 reth-zstd-compressors = { workspace = true, optional = true }
 reth-ethereum-primitives = { workspace = true, optional = true }
+reth-firehose = { workspace = true, optional = true }
+firehose-tracer = { workspace = true, optional = true }
 
 # Alloy
 alloy-consensus.workspace = true
@@ -64,3 +66,4 @@ reth-codec = [
 	"dep:bytes",
     "reth-primitives-traits/reth-codec",
 ]
+firehose = ["dep:reth-firehose", "dep:firehose-tracer"]

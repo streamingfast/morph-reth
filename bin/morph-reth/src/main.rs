@@ -126,6 +126,14 @@ fn main() {
         Cli::<MorphChainSpecParser, MorphArgs, MorphRpcModuleValidator, MorphSubcommand>::parse();
     apply_morph_cli_defaults(&mut cli);
 
+    // Install the process-wide Firehose tracer by default before the node builds its components so
+    // the payload builder disables pre-inserting already-executed blocks.
+    if let Commands::Node(command) = &cli.command
+        && !command.ext.no_firehose
+    {
+        morph_node::firehose::init_tracer();
+    }
+
     // Run the node
     if let Err(err) =
         cli.run_with_components::<MorphNode>(components, async move |builder, morph_args| {
@@ -182,6 +190,7 @@ fn main() {
             } else {
                 None
             };
+            let firehose = !morph_args.no_firehose;
             let node = MorphNode::new(morph_args);
 
             let mut add_ons = MorphAddOns::new();
@@ -205,6 +214,12 @@ fn main() {
                         Ok(async move { exex.run().await })
                     },
                 );
+            }
+
+            if firehose {
+                node_builder = node_builder.on_component_initialized(|node| {
+                    morph_node::firehose::init_blockchain(&node.provider)
+                });
             }
 
             let handle = node_builder.launch_with_debug_capabilities().await?;

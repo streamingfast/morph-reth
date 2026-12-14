@@ -4,7 +4,7 @@ use crate::{
     MorphBlockEnv, MorphTxEnv, handler::morph_tx_registry, precompiles::morph_precompiles,
     token_fee::TokenFeeInfo,
 };
-use alloy_primitives::{Address, Log, U256, keccak256};
+use alloy_primitives::{Address, B256, Log, U256, keccak256};
 use evm2::{
     EvmConfig, EvmConfigSelector, EvmFeatures, EvmTypesHost, ExecutionConfig, Inspector,
     OpcodeConfig, SpecId, Version,
@@ -24,7 +24,7 @@ impl EvmTypesHost for MorphEvmTypes {
     type ConfigSelector = MorphConfigSelector;
     type SpecId = MorphHardfork;
     type Tx = MorphTxEnv;
-    type EvmExt = ();
+    type EvmExt = MorphEvmExt;
     type MessageExt = MorphMessageExt;
     type MessageResultExt = ();
     type TxEnvExt = ();
@@ -52,6 +52,52 @@ pub type MorphEvmEnv = reth_evm_ethereum::EthEvmEnv<MorphEvmTypes>;
 pub struct MorphMessageExt {
     /// Whether this is a fee-token `balanceOf`/`transfer` frame.
     pub fee_frame: bool,
+}
+
+/// Direct balance-slot storage writes performed by a Slot-Mode ERC-20 token-fee deduction or
+/// unused-gas refund.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SlotFeeTransfer {
+    /// Account paying the ERC-20 amount (`caller` on deduction, `beneficiary` on refund).
+    pub from: Address,
+    /// Account receiving the ERC-20 amount (`beneficiary` on deduction, `caller` on refund).
+    pub to: Address,
+    /// Registered ERC-20 token contract whose storage slots were written.
+    pub token: Address,
+    /// Base slot of the `mapping(address => uint256)` balance table on `token`.
+    pub balance_slot: U256,
+    /// Derived storage key for `from`: `keccak256(left_pad_32(from) || balance_slot_be32)`.
+    pub from_slot: B256,
+    /// Previous 32-byte storage value at `from_slot` before this transfer.
+    pub from_old: B256,
+    /// Updated 32-byte storage value at `from_slot` after this transfer.
+    pub from_new: B256,
+    /// Derived storage key for `to`: `keccak256(left_pad_32(to) || balance_slot_be32)`.
+    pub to_slot: B256,
+    /// Previous 32-byte storage value at `to_slot` before this transfer.
+    pub to_old: B256,
+    /// Updated 32-byte storage value at `to_slot` after this transfer.
+    pub to_new: B256,
+}
+
+/// Per-transaction Firehose tracing metadata stored on [`MorphEvm`]'s `ext` field.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MorphEvmExt {
+    /// Whether the current transaction uses the multi-call ERC-20 token-fee layout
+    /// (`MorphTx` with `fee_token_id != 0`).
+    pub wrapped_token_fee_root: bool,
+    /// Pre-execution Slot-Mode fee deduction transfer awaiting emission on a synthetic depth-1
+    /// call before the user's main call, paired with the transaction journal length right after
+    /// `transfer_erc20_with_slot` (before `bump_sender_nonce`).
+    pub pending_slot_deduct: Option<(SlotFeeTransfer, usize)>,
+    /// Post-execution Slot-Mode unused-gas refund transfer, if one executed.
+    pub slot_fee_refund: Option<SlotFeeTransfer>,
+    /// 1-based `Call.index` of the executed fee-deduction child call, or `0` if none.
+    pub fee_deduction_call_index: u32,
+    /// 1-based `Call.index` of the user's main execution call when wrapped (`> 1`), or `0`.
+    pub main_call_index: u32,
+    /// 1-based `Call.index` of the executed fee-refund child call, or `0` if none.
+    pub fee_refund_call_index: u32,
 }
 
 /// Morph data carried by a transaction result, for receipts and RPC.

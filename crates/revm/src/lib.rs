@@ -45,8 +45,8 @@ mod tx;
 pub use block::MorphBlockEnv;
 pub use error::MorphInvalidTransaction;
 pub use evm::{
-    FeeFrameFilter, MorphEvm, MorphEvmEnv, MorphEvmTypes, MorphMessageExt, MorphTxResultExt,
-    morph_evm, morph_evm_env, morph_version,
+    FeeFrameFilter, MorphEvm, MorphEvmEnv, MorphEvmExt, MorphEvmTypes, MorphMessageExt,
+    MorphTxResultExt, SlotFeeTransfer, morph_evm, morph_evm_env, morph_version,
 };
 pub use l1block::{
     GPO_BLOB_SCALAR_SLOT,

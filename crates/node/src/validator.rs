@@ -111,6 +111,8 @@ where
             >,
         >,
     Node::Provider: ChainSpecProvider<ChainSpec = MorphChainSpec>,
+    // The engine tree traces live blocks with the hooks the EVM configuration selects.
+    Node::Evm: reth_firehose::FirehoseLiveHooks,
     PVB: PayloadValidatorBuilder<Node, Validator = MorphEngineValidator>,
 {
     type EngineValidator = MorphTreeEngineValidator<Node::Provider, Node::Evm>;

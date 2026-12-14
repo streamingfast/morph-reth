@@ -50,6 +50,13 @@ pub struct MorphBuilderConfig {
     ///
     /// Seeded from `--builder.gaslimit` / `--miner.gaslimit`.
     pub desired_gas_limit: Option<u64>,
+
+    /// Whether a built payload carries its executed block.
+    ///
+    /// When it does, the node inserts the block into the engine tree as soon as it is built, so
+    /// the later import of that block skips execution. Disable it when every imported block must
+    /// be executed on import, as Firehose tracing requires.
+    pub include_executed_block: bool,
 }
 
 impl Default for MorphBuilderConfig {
@@ -62,6 +69,7 @@ impl Default for MorphBuilderConfig {
             max_da_block_size: None,
             // No header gas target: copy parent gasLimit
             desired_gas_limit: None,
+            include_executed_block: true,
         }
     }
 }
@@ -88,6 +96,12 @@ impl MorphBuilderConfig {
     /// Sets the sequencer header `gasLimit` target.
     pub const fn with_desired_gas_limit(mut self, desired_gas_limit: u64) -> Self {
         self.desired_gas_limit = Some(desired_gas_limit);
+        self
+    }
+
+    /// Sets whether built payloads carry their executed block.
+    pub const fn with_include_executed_block(mut self, include_executed_block: bool) -> Self {
+        self.include_executed_block = include_executed_block;
         self
     }
 
