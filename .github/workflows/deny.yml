@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths: [Cargo.lock, deny.toml]
   pull_request:
+    branches: [main]
     paths: [Cargo.lock, deny.toml]
 
 permissions:
