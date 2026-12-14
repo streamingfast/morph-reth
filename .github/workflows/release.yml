@@ -1,9 +1,8 @@
 name: Release
 
-# Upstream workflow, manual-only on this fork: a `v*` tag push (our `v*-fh*` tags match it)
-# would otherwise publish upstream images and releases. The StreamingFast release is built by
-# sf-release.yml.
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:

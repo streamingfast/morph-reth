@@ -1,78 +1,27 @@
-# syntax=docker.io/docker/dockerfile:1.7-labs
-#
-# StreamingFast variant of morph-reth's `Dockerfile`.
+# StreamingFast runtime image for morph-reth.
 #
 # Maintained by StreamingFast and intentionally kept separate from upstream's
-# `Dockerfile` so that upstream merges stay clean. It builds the
-# Firehose-instrumented `morph-reth` binary (Firehose tracing is compiled in and
-# enabled by default in this fork) and installs it at a stable path
-# (`/usr/local/bin/morph-reth`) that the `sf-release.yml` workflow can `docker cp`
-# out of the image to attach as a GitHub release asset.
-#
-# The final stage is based on the `firehose-ethereum` image, so the published
-# image bundles both the `fireeth` binary and `morph-reth`. `fireeth` is the image
-# entrypoint and drives `morph-reth` as its reader node. The bundled `fireeth`
-# version is selected by the `FIREHOSE_ETHEREUM` build arg (default `latest`).
-
-# Bundled `fireeth` version = the `firehose-ethereum` runtime base image tag.
-# Declared before the first FROM so it is usable in the runtime stage's FROM.
+# `Dockerfile` so that upstream merges stay clean. It does not build anything:
+# `sf-release.yml` first builds the stock upstream `Dockerfile` and exports the
+# resulting filesystem into `.sf-build/`, so the binary is built exactly like
+# upstream's (same toolchain, profile and flags). This file only repackages
+# `morph-reth` (Firehose is compiled in and enabled by default) on top of the
+# `firehose-ethereum` image, so the published image bundles both `fireeth` and
+# `morph-reth`. `fireeth` is the image entrypoint and drives `morph-reth` as its
+# reader node. The bundled `fireeth` version is selected by the `FIREHOSE_ETHEREUM`
+# build arg (default `latest`).
 ARG FIREHOSE_ETHEREUM="latest"
 
-# Bookworm builder (glibc 2.36): the `firehose-ethereum` runtime is Ubuntu 24.04
-# (glibc 2.39), and a binary must not be built against a newer glibc than it runs on.
-FROM lukemathwalker/cargo-chef:latest-rust-1.100-bookworm AS chef
-WORKDIR /app
-
-LABEL org.opencontainers.image.source=https://github.com/streamingfast/morph-reth
-LABEL org.opencontainers.image.licenses="MIT OR Apache-2.0"
-
-# reth-mdbx-sys requires libclang for bindgen
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends libclang-dev pkg-config && \
-    rm -rf /var/lib/apt/lists/*
-
-# Builds a cargo-chef plan
-FROM chef AS planner
-COPY --exclude=.git --exclude=dist . .
-RUN cargo chef prepare --recipe-path recipe.json
-
-FROM chef AS builder
-COPY --from=planner /app/recipe.json recipe.json
-
-# Build profile: `maxperf` (full LTO) for stable release tags, `release` for
-# manual dispatch and pre-release tags. Set by sf-release.yml.
-ARG BUILD_PROFILE=maxperf
-ENV BUILD_PROFILE=$BUILD_PROFILE
-
-# Extra Cargo flags
-ARG RUSTFLAGS=""
-ENV RUSTFLAGS="$RUSTFLAGS"
-
-# Version of the release being built (e.g. the tag). Stamped as an OCI image
-# label on the runtime stage below.
-ARG VERSION="dev"
-
-# Builds dependencies
-RUN cargo chef cook --profile $BUILD_PROFILE --recipe-path recipe.json --bin morph-reth
-
-# Build application. Firehose is part of the default features: no feature flag needed.
-COPY --exclude=dist . .
-RUN cargo build --bin morph-reth --profile $BUILD_PROFILE --locked
-
-# ARG is not resolved in COPY so we copy the binary to a fixed location.
-RUN cp /app/target/$BUILD_PROFILE/morph-reth /app/morph-reth-bin
-
-# Runtime image bundles the Firehose Ethereum stack (`fireeth`, at /app/fireeth)
-# plus the freshly built `morph-reth`. The base already ships ca-certificates, so no
-# extra packages are installed here.
 FROM ghcr.io/streamingfast/firehose-ethereum:${FIREHOSE_ETHEREUM}
 
 ARG VERSION="dev"
+LABEL org.opencontainers.image.source=https://github.com/streamingfast/morph-reth
+LABEL org.opencontainers.image.licenses="MIT OR Apache-2.0"
 LABEL org.opencontainers.image.version="${VERSION}"
 
 # Keep morph-reth at the stable /usr/local/bin path that sf-release.yml `docker cp`s
 # out as a release asset, and symlink it into /app next to the bundled `fireeth`.
-COPY --from=builder /app/morph-reth-bin /usr/local/bin/morph-reth
+COPY .sf-build/usr/local/bin/morph-reth /usr/local/bin/morph-reth
 RUN chmod +x /usr/local/bin/morph-reth && ln -sf /usr/local/bin/morph-reth /app/morph-reth
 COPY LICENSE* /app/
 
