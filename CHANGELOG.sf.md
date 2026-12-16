@@ -7,11 +7,11 @@ This changelog covers Firehose-specific changes only. For upstream changes, see 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## v1.6.0-fh3.1
 
 ### Added
 
-* Add Firehose v3.1 tracing on Reth `v2.12.1` ([#1](https://github.com/streamingfast/morph-reth/pull/1)). Every block the node
+* Add Firehose v3.1 tracing on Reth `v2.12.1`, on top of upstream morph-reth `v1.6.0` ([#1](https://github.com/streamingfast/morph-reth/pull/1)). Every block the node
   executes is written to stdout as a `FIRE BLOCK` line for a `fireeth reader-node` to consume.
   Firehose is enabled by default; pass `--no-firehose` to turn it off.
 * Add the StreamingFast release workflow: the `ghcr.io/streamingfast/morph-reth` image bundles `fireeth` and
