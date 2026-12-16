@@ -178,7 +178,7 @@ reth-trie-parallel = { git = "https://github.com/paradigmxyz/reth", tag = "v2.12
 # StreamingFast Firehose tracer and its Reth integration (pinned to pending upstream PR revs).
 firehose-tracer = "5.7.0"
 firehose-tracer-test = "5.7.0"
-reth-firehose = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-firehose = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
 
 evm2 = { version = "1.0.0", default-features = false }
 evm2-inspectors = { version = "1.0.0", default-features = false }
@@ -235,62 +235,62 @@ vergen-git2 = "10.0.1"
 # Firehose: route every Reth crate to the StreamingFast Firehose fork of Reth v2.12.1
 # (`streamingfast/reth#118`, pending upstream merge).
 [patch."https://github.com/paradigmxyz/reth"]
-jsonrpsee = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-basic-payload-builder = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-chain-state = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-chainspec = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-cli = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-cli-commands = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-cli-runner = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-cli-util = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-consensus = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-consensus-common = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-db = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-db-api = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-e2e-test-utils = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-engine-local = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-engine-tree = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-errors = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-ethereum-cli = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-ethereum-primitives = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-evm = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-evm-ethereum = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-execution-cache = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-execution-errors = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-execution-types = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-exex = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-exex-test-utils = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-metrics = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-network = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-network-peers = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-node-api = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-node-builder = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-node-core = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-node-ethereum = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-payload-builder = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-payload-primitives = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-payload-util = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-provider = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-prune-types = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-api = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-builder = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-convert = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-eth-api = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-eth-types = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-rpc-server-types = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-stages-types = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-storage-api = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-storage-errors = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-storage-overlay = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-tasks = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-tracing = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-transaction-pool = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-trie = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-trie-common = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
-reth-trie-parallel = { git = "https://github.com/panos-xyz/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+jsonrpsee = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-basic-payload-builder = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-chain-state = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-chainspec = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-cli = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-cli-commands = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-cli-runner = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-cli-util = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-consensus = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-consensus-common = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-db = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-db-api = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-e2e-test-utils = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-engine-local = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-engine-tree = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-errors = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-ethereum-cli = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-ethereum-primitives = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-evm = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-evm-ethereum = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-execution-cache = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-execution-errors = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-execution-types = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-exex = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-exex-test-utils = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-metrics = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-network = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-network-peers = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-node-api = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-node-builder = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-node-core = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-node-ethereum = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-payload-builder = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-payload-primitives = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-payload-util = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-provider = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-prune-types = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-api = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-builder = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-convert = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-eth-api = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-eth-types = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-rpc-server-types = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-stages-types = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-storage-api = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-storage-errors = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-storage-overlay = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-tasks = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-tracing = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-transaction-pool = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-trie = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-trie-common = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
+reth-trie-parallel = { git = "https://github.com/streamingfast/reth", rev = "52400bd8dd0e2de0f407653de22d81e66669f189" }
 
 [patch.crates-io]
 # streamingfast/evm-firehose-tracer-rs#49, pending upstream merge & crates.io publish.
-firehose-tracer = { git = "https://github.com/panos-xyz/evm-firehose-tracer-rs", rev = "d17f0bfbd6b263929c01d2dd1f36ceab2923fe2e" }
-firehose-tracer-test = { git = "https://github.com/panos-xyz/evm-firehose-tracer-rs", rev = "d17f0bfbd6b263929c01d2dd1f36ceab2923fe2e" }
+firehose-tracer = { git = "https://github.com/streamingfast/evm-firehose-tracer-rs", rev = "d17f0bfbd6b263929c01d2dd1f36ceab2923fe2e" }
+firehose-tracer-test = { git = "https://github.com/streamingfast/evm-firehose-tracer-rs", rev = "d17f0bfbd6b263929c01d2dd1f36ceab2923fe2e" }
