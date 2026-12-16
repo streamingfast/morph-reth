@@ -1,0 +1,31 @@
+# StreamingFast runtime image for morph-reth.
+#
+# Maintained by StreamingFast and intentionally kept separate from upstream's
+# `Dockerfile` so that upstream merges stay clean. It does not build anything:
+# `sf-release.yml` first builds the stock upstream `Dockerfile` and exports the
+# resulting filesystem into `.sf-build/`, so the binary is built exactly like
+# upstream's (same toolchain, profile and flags). This file only repackages
+# `morph-reth` (Firehose is compiled in and enabled by default) on top of the
+# `firehose-ethereum` image, so the published image bundles both `fireeth` and
+# `morph-reth`. `fireeth` is the image entrypoint and drives `morph-reth` as its
+# reader node. The bundled `fireeth` version is selected by the `FIREHOSE_ETHEREUM`
+# build arg (default `latest`).
+ARG FIREHOSE_ETHEREUM="latest"
+
+FROM ghcr.io/streamingfast/firehose-ethereum:${FIREHOSE_ETHEREUM}
+
+ARG VERSION="dev"
+LABEL org.opencontainers.image.source=https://github.com/streamingfast/morph-reth
+LABEL org.opencontainers.image.licenses="MIT OR Apache-2.0"
+LABEL org.opencontainers.image.version="${VERSION}"
+
+# Keep morph-reth at the stable /usr/local/bin path that sf-release.yml `docker cp`s
+# out as a release asset, and symlink it into /app next to the bundled `fireeth`.
+COPY .sf-build/usr/local/bin/morph-reth /usr/local/bin/morph-reth
+RUN chmod +x /usr/local/bin/morph-reth && ln -sf /usr/local/bin/morph-reth /app/morph-reth
+COPY LICENSE* /app/
+
+EXPOSE 8545 8546 8551 30303 30303/udp
+
+# No ENTRYPOINT: inherit the firehose-ethereum image's entrypoint (`fireeth`),
+# which launches `morph-reth` as its reader node.
