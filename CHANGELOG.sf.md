@@ -7,7 +7,7 @@ This changelog covers Firehose-specific changes only. For upstream changes, see 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## morph-reth-v1.6.0-fh3.1
 
 ### Added
 
