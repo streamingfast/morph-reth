@@ -431,6 +431,9 @@ impl<'a> PostTxExtras<MorphEvm<'a>> for MorphPostTxExtras {
         };
         Some(Box::new(move |receipt: &mut ReceiptData| {
             receipt.morph_trx_output = Some(output);
+            // Chain-agnostic hint for the tracer: which child of the synthetic wrapper root
+            // is the main call. Only set for the token-fee wrapper layout.
+            receipt.wrapped_main_call_index = (main_call_index > 0).then_some(main_call_index);
         }))
     }
 }

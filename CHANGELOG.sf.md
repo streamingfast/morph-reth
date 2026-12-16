@@ -7,7 +7,7 @@ This changelog covers Firehose-specific changes only. For upstream changes, see 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## Unreleased
+## v1.6.0-fh3.1
 
 ### Added
 
@@ -16,3 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   Firehose is enabled by default; pass `--no-firehose` to turn it off.
 * Add the StreamingFast release workflow: the `ghcr.io/streamingfast/morph-reth` image bundles `fireeth` and
   `morph-reth`, and the `morph-reth` binary is attached to each GitHub release.
+
+### Changed
+
+* Set `ReceiptData.wrapped_main_call_index` (same value as `MorphTrxOutput.main_call_index`) for token-fee `MorphTx` using the wrapper layout, so the Firehose tracer no longer depends on the Morph transaction type to find the main call. It is left unset for every other transaction.
+* Use the published `firehose-tracer` / `firehose-tracer-test` 5.8.1 and the `morph-reth-v2.12.1-fh3.1` tag of `streamingfast/reth`, replacing the pinned PR commits.
