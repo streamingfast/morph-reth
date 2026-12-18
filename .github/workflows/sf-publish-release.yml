@@ -5,7 +5,7 @@ on:
     types:
       - closed
     branches:
-      - "release/1.x"
+      - "release/2.x"
     paths:
       - "CHANGELOG.sf.md"
   workflow_dispatch:
