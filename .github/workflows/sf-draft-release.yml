@@ -3,7 +3,7 @@ name: Draft release
 on:
   pull_request:
     branches:
-      - "release/1.x"
+      - "release/2.x"
     paths:
       - "CHANGELOG.sf.md"
   workflow_dispatch:
