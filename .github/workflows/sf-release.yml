@@ -8,7 +8,7 @@
 # no push trigger on tags on purpose: a tag pushed by hand would start a second build of the same
 # release.
 #
-# Pull requests and pushes to `release/1.x` only run `cargo check` (the `check` job), they build no
+# Pull requests and pushes to `release/2.x` only run `cargo check` (the `check` job), they build no
 # image. The push run saves the Rust cache on the base branch, which is the only scope other pull
 # requests can restore from. Manual dispatch on a branch builds the image with the `release` profile;
 # only stable tag builds use the full-LTO `maxperf` profile.
@@ -21,10 +21,10 @@ name: Build, push and release (if tag)
 on:
   push:
     branches:
-      - release/1.x
+      - release/2.x
   pull_request:
     branches:
-      - release/1.x
+      - release/2.x
   workflow_dispatch:
     inputs:
       firehose_ethereum:
@@ -51,7 +51,7 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable
 
-      # Pull requests only restore the cache saved by the `release/1.x` push run. Saving from a PR
+      # Pull requests only restore the cache saved by the `release/2.x` push run. Saving from a PR
       # would add a large entry per PR that no other PR can read, and evict useful ones.
       - uses: Swatinem/rust-cache@v2
         with:
